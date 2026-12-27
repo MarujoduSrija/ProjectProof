@@ -1,0 +1,136 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ProjectProof | Validate Before You Build</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+    <header class="navbar">
+        <div class="logo">Project<span>Proof</span></div>
+        <nav>
+            <a href="/">Home</a>
+            <a href="/dashboard">Dashboard</a>
+        </nav>
+    </header>
+
+    <main class="container">
+        <section class="hero">
+            <p class="eyebrow">STUDENT INNOVATION PLATFORM</p>
+            <h1>Great ideas deserve <span>real proof.</span></h1>
+            <p>
+                Share your project idea, collect real feedback,
+                and discover whether people need your solution
+                before you build it.
+            </p>
+            <a href="#publish" class="button">Publish Your Idea ↓</a>
+        </section>
+
+        <section class="form-section" id="publish">
+            <div class="section-heading">
+                <p class="eyebrow">STEP 01</p>
+                <h2>Bring your idea to life 💡</h2>
+                <p>Tell the campus community what you want to solve.</p>
+            </div>
+
+            <form action="/add_project" method="POST" class="project-form">
+                <label for="title">Project title</label>
+                <input
+                    type="text"
+                    id="title"
+                    name="title"
+                    placeholder="e.g. Campus Lost & Found"
+                    maxlength="120"
+                    required
+                >
+
+                <label for="problem">What problem are you solving?</label>
+                <textarea
+                    id="problem"
+                    name="problem"
+                    placeholder="Describe the problem students face..."
+                    rows="3"
+                    required
+                ></textarea>
+
+                <label for="solution">Your proposed solution</label>
+                <textarea
+                    id="solution"
+                    name="solution"
+                    placeholder="How will your project solve this problem?"
+                    rows="3"
+                    required
+                ></textarea>
+
+                <label for="target_users">Who will use your solution?</label>
+                <input
+                    type="text"
+                    id="target_users"
+                    name="target_users"
+                    placeholder="e.g. Students and college staff"
+                    required
+                >
+
+                <button type="submit" class="button">
+                    Publish Project →
+                </button>
+            </form>
+        </section>
+
+        <section class="projects-section">
+            <div class="section-heading">
+                <p class="eyebrow">STEP 02</p>
+                <h2>Explore student ideas 🚀</h2>
+                <p>Discover ideas and help teams improve them.</p>
+            </div>
+
+            <div class="project-grid">
+                {% for project in projects %}
+                <article class="project-card">
+                    <span class="project-tag">STUDENT PROJECT</span>
+                    <h3>{{ project.title }}</h3>
+
+                    <p class="card-label">THE PROBLEM</p>
+                    <p>{{ project.problem }}</p>
+
+                    <p class="card-label">THE SOLUTION</p>
+                    <p>{{ project.solution }}</p>
+
+                    <p class="card-label">TARGET USERS</p>
+                    <p>{{ project.target_users }}</p>
+
+                    <a
+                        href="{{ url_for('feedback_page', project_id=project.id) }}"
+                        class="button secondary-button"
+                    >
+                        Give Feedback →
+                    </a>
+                </article>
+                {% else %}
+                <div class="empty-state">
+                    <span class="empty-icon">🌱</span>
+                    <h3>Your innovation journey starts here!</h3>
+                    <p>No projects have been published yet. Add the first idea above.</p>
+                </div>
+                {% endfor %}
+            </div>
+        </section>
+
+        <section class="callout">
+            <h2>Don't just build. Validate.</h2>
+            <p>Every useful project starts by understanding real people.</p>
+            <a href="/dashboard" class="button">View Validation Dashboard →</a>
+        </section>
+    </main>
+
+    <footer>
+        <p>© 2026 ProjectProof · Built for student innovators</p>
+        <p>Validate before you build.</p>
+    </footer>
+
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>

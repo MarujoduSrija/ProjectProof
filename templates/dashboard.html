@@ -1,0 +1,164 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Validation Dashboard | ProjectProof</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+    <header class="navbar">
+        <div class="logo">Project<span>Proof</span></div>
+        <nav>
+            <a href="/">Home</a>
+            <a href="/dashboard">Dashboard</a>
+        </nav>
+    </header>
+
+    <main class="container">
+        <section class="hero dashboard-hero">
+            <p class="eyebrow">PROJECT INSIGHTS</p>
+            <h1>Ideas backed by <span>feedback.</span></h1>
+            <p>
+                Understand what people think about your ideas
+                and discover what to improve next.
+            </p>
+            <a href="/" class="button">+ Publish Another Idea</a>
+        </section>
+
+        {% if projects %}
+            {% set total_ideas = projects|length %}
+            {% set total_responses = namespace(value=0) %}
+            {% set total_definitely = namespace(value=0) %}
+            {% set total_maybe = namespace(value=0) %}
+            {% set total_no = namespace(value=0) %}
+
+            {% for project in projects %}
+                {% set total_responses.value = total_responses.value + project.total_feedback %}
+                {% set total_definitely.value = total_definitely.value + project.definitely %}
+                {% set total_maybe.value = total_maybe.value + project.maybe %}
+                {% set total_no.value = total_no.value + project.no_interest %}
+            {% endfor %}
+
+            <section class="stats-grid">
+                <article class="stat-card">
+                    <p>Ideas Published</p>
+                    <h2>{{ total_ideas }}</h2>
+                    <span>Student projects</span>
+                </article>
+
+                <article class="stat-card">
+                    <p>Total Responses</p>
+                    <h2>{{ total_responses.value }}</h2>
+                    <span>Feedback collected</span>
+                </article>
+
+                <article class="stat-card">
+                    <p>Definitely Interested</p>
+                    <h2>{{ total_definitely.value }}</h2>
+                    <span>Positive responses</span>
+                </article>
+
+                <article class="stat-card">
+                    <p>Maybe Interested</p>
+                    <h2>{{ total_maybe.value }}</h2>
+                    <span>Potential users</span>
+                </article>
+            </section>
+
+            <section class="projects-section">
+                <div class="section-heading">
+                    <p class="eyebrow">VALIDATION RESULTS</p>
+                    <h2>Project-wise insights 📊</h2>
+                    <p>All figures below come from saved feedback.</p>
+                </div>
+
+                {% for project in projects %}
+                    <article class="result-card">
+                        <div class="result-heading">
+                            <div>
+                                <span class="project-tag">PROJECT #{{ project.id }}</span>
+                                <h2>{{ project.title }}</h2>
+                            </div>
+
+                            <div class="response-count">
+                                {{ project.total_feedback }} responses
+                            </div>
+                        </div>
+
+                        <p>{{ project.problem }}</p>
+
+                        {% if project.total_feedback > 0 %}
+                            <div class="result-row">
+                                <span>👍 Definitely</span>
+                                <strong>{{ project.definitely }}</strong>
+                            </div>
+
+                            <div class="progress-track">
+                                <div class="progress-bar positive"
+                                     style="width: {{ (project.definitely / project.total_feedback * 100)|round|int }}%">
+                                </div>
+                            </div>
+
+                            <div class="result-row">
+                                <span>🤔 Maybe</span>
+                                <strong>{{ project.maybe }}</strong>
+                            </div>
+
+                            <div class="progress-track">
+                                <div class="progress-bar maybe"
+                                     style="width: {{ (project.maybe / project.total_feedback * 100)|round|int }}%">
+                                </div>
+                            </div>
+
+                            <div class="result-row">
+                                <span>👎 No</span>
+                                <strong>{{ project.no_interest }}</strong>
+                            </div>
+
+                            <div class="progress-track">
+                                <div class="progress-bar negative"
+                                     style="width: {{ (project.no_interest / project.total_feedback * 100)|round|int }}%">
+                                </div>
+                            </div>
+                        {% else %}
+                            <p class="empty-message">
+                                No feedback yet. Share this idea with classmates to start validation.
+                            </p>
+                        {% endif %}
+
+                        <a href="{{ url_for('feedback_page', project_id=project.id) }}"
+                           class="button secondary-button">
+                            Collect More Feedback →
+                        </a>
+                    </article>
+                {% endfor %}
+            </section>
+
+            <section class="callout">
+                <h2>Feedback is your starting point.</h2>
+                <p>
+                    Use the responses to improve your idea.
+                    Interest does not guarantee business success.
+                </p>
+            </section>
+
+        {% else %}
+            <section class="empty-state dashboard-empty">
+                <span class="empty-icon">📊</span>
+                <h2>Your dashboard is waiting!</h2>
+                <p>Publish your first idea to start collecting validation data.</p>
+                <a href="/" class="button">Create Your First Project →</a>
+            </section>
+        {% endif %}
+    </main>
+
+    <footer>
+        <p>© 2026 ProjectProof · Validate before you build.</p>
+    </footer>
+
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>
